@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mãe — Projeto acessível</title>
+  <link rel="icon" href="icone.png" type="image/png">
+  <style>
+    :focus { outline: 3px solid #005fcc; outline-offset: 2px; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; line-height: 1.5; font-size: 18px; color:#111; background:#fff; margin:0; padding:1rem; }
+    .skip-link { position:absolute; left:-999px; top:auto; width:1px; height:1px; overflow:hidden; }
+    .skip-link:focus { position:static; width:auto; height:auto; left:0; padding:0.5rem 1rem; background:#000; color:#fff; z-index:1000; }
+    header, main, footer { max-width:900px; margin:0 auto; padding:0.5rem; }
+    .hero { background:#f5f7fb; padding:1rem; border-radius:6px; }
+    .cta { display:flex; gap:1rem; align-items:center; margin-top:1rem; flex-wrap:wrap; }
+    .cta button, .cta a { font:inherit; padding:0.9rem 1.2rem; border-radius:10px; background:#b30000; color:#fff; border:0; cursor:pointer; text-decoration:none; }
+    .cta button.secondary { background:#005fcc; }
+    #video-container { margin-top:1rem; }
+    .visually-hidden { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+    @media (max-width:600px){
+      iframe{width:100%;height:auto;}
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Ir para o conteúdo</a>
+
+  <header role="banner" aria-label="Cabeçalho do site">
+    <h1>Mãe, eu te amo</h1>
+  </header>
+
+  <main id="main" role="main" tabindex="-1" aria-labelledby="sobre-title">
+    <section class="hero" aria-labelledby="sobre-title">
+      <h2 id="sobre-title">Surpresa para a mamãe</h2>
+      <p>Mamãe, toque no botão grande abaixo para ver sua surpresa 🎁</p>
+
+      <div class="cta" role="group" aria-label="Ações">
+        <button id="surpresa" aria-controls="video-container" aria-expanded="false">Toque aqui, mamãe ❤️</button>
+        <button id="compartilhar" class="secondary" type="button">Compartilhar este link</button>
+      </div>
+
+      <!-- container onde o iframe será inserido -->
+      <div id="video-container" role="region" aria-live="polite" aria-label="Área do vídeo" hidden tabindex="-1"></div>
+
+      <!-- anúncio para ações de copiar/compartilhar -->
+      <div id="announcer" class="visually-hidden" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer role="contentinfo" aria-label="Rodapé">
+    <p>© 2025 — Página criada com cuidado para acessibilidade.</p>
+  </footer>
+
+  <script>
+    (function () {
+      const btn = document.getElementById('surpresa');
+      const shareBtn = document.getElementById('compartilhar');
+      const container = document.getElementById('video-container');
+      const announcer = document.getElementById('announcer');
+
+      btn.addEventListener('click', function () {
+        if (container.dataset.loaded === 'true') {
+          container.focus({preventScroll: true});
+          return;
+        }
+
+        const iframe = document.createElement('iframe');
+        iframe.width = '560';
+        iframe.height = '315';
+        // vídeo que você enviou
+        iframe.src = 'https://www.youtube.com/embed/R0wDhWucIxs?si=PsLGaJYn3rag-QFM&autoplay=1';
+        iframe.title = 'Vídeo surpresa para mamãe';
+        iframe.frameBorder = '0';
+        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        iframe.allowFullscreen = true;
+        iframe.loading = 'lazy';
+
+        // responsividade simples: ajustar largura em telas pequenas
+        iframe.style.maxWidth = '100%';
+        iframe.style.height = 'auto';
+
+        container.appendChild(iframe);
+        container.hidden = false;
+        container.setAttribute('aria-hidden', 'false');
+        btn.setAttribute('aria-expanded', 'true');
+        container.dataset.loaded = 'true';
+
+        // focar região do vídeo para leitores de tela
+        container.focus({preventScroll: true});
+        announcer.textContent = 'Vídeo carregado.';
+      });
+
+      shareBtn.addEventListener('click', async function () {
+        const url = location.href;
+        // preferir Web Share API quando disponível
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: document.title, text: 'Surpresa para a mamãe', url });
+            announcer.textContent = 'Link compartilhado.';
+            return;
+          } catch (err) {
+            // usuário cancelou ou erro — cair para cópia
+          }
+        }
+        // fallback: copiar para a área de transferência
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(url);
+            announcer.textContent = 'Link copiado para a área de transferência.';
+            return;
+          } catch (err) {
+            // continuar para fallback prompt
+          }
+        }
+        // último recurso: mostrar o link para o usuário copiar manualmente
+        const promptMsg = 'Copie este link e compartilhe:';
+        // abrir prompt com o link selecionado
+        window.prompt(promptMsg, url);
+        announcer.textContent = 'Abra a caixa de diálogo para copiar o link.';
+      });
+
+    })();
+  </script>
+</body>
+</html>
